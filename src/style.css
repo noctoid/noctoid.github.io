@@ -3,7 +3,7 @@
 
 /* "Room" behind the CRT monitor. */
 body {
-  background-color: #1a1a1a;
+  background: radial-gradient(ellipse at 30% 20%, #414244, #1d1e20 65%, #101012) fixed;
   overflow: hidden;
 }
 /* ---------- Portrait mobile hint ---------- */
@@ -46,70 +46,199 @@ body {
 }
 
 /* ---------- CRT monitor frame ---------- */
-/* Beige 4:3 shell, 100% of the page height, centered in the viewport. */
+/* Fit the 4:3 case inside the room. Light falls from the upper left. */
 .crt-monitor {
+  --rim: min(2.2vh, 1.65vw);
+  --screen-top: 10%;
+  --screen-side: 9%;
+  --screen-bottom: 12%;
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  height: 100vh;
+  height: min(95vh, 71.25vw);
   aspect-ratio: 4 / 3;
-  background: linear-gradient(160deg, #e4d9b7 0%, #d3c7a0 55%, #beb088 100%);
-  border-radius: 26px;
+  border-radius: calc(1.6 * var(--rim));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.13' filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 12% 8%, #ded9c9, transparent 65%),
+    linear-gradient(115deg, #bbb8ae, #aaa393 58%, #777064);
   box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.55),
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+    0 1.5vh 3vh #0009,
+    2vh 0 6vh #0006,
+    inset 2px 2px 3px #fff9,
+    inset -2px -3px 4px #251f19a6,
+    inset 0.6vh 0.6vh 1vh #fff4,
+    inset -0.8vh -1vh 1.4vh #322c2359,
+    inset 0 0 0 0.45vh #443f35a6;
 }
 
-/* Power LED on the bottom bezel. */
+/* Sloped recess: the hood shades the top and left, opposite the lit sill. */
 .crt-monitor::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 3%;
-  transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #45b968;
-  box-shadow: 0 0 6px rgba(69, 185, 104, 0.9);
+  inset: calc(var(--screen-top) - var(--rim))
+    calc(var(--screen-side) - var(--rim))
+    calc(var(--screen-bottom) - var(--rim));
+  border-radius: calc(0.7 * var(--rim));
+  background: conic-gradient(
+    #383631 52deg, #b6b0a1 56deg, #968e7f 124deg,
+    #c5bca8 128deg, #dcd5c3 232deg, #68645b 236deg,
+    #4e4b45 304deg, #383631 308deg
+  );
+  box-shadow:
+    -1px -1px 2px #38332b80,
+    1px 2px 2px #fff5,
+    inset 2px 3px 5px #17151157,
+    inset -2px -2px 4px #fff4,
+    inset 0 0 0 0.18vh #25231f8c;
 }
 
-/* The glass tube: teal desktop inset within the beige bezel. */
+/* Power key with an illuminated symbol set into the button face. */
+.crt-power-button {
+  position: absolute;
+  right: var(--screen-side);
+  bottom: calc((var(--screen-bottom) - var(--rim)) / 2);
+  transform: translateY(50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+  border: 2px solid #393831;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 34% 25%, #d6d2c2 0, #bcb8a9 42%, #999587 78%, #777468 100%);
+  box-shadow:
+    0 1px 2px #fff9,
+    0 0 0 2px #77756b,
+    0 -2px 4px 2px #282720a6,
+    inset 1px 2px 3px #fff9,
+    inset -2px -3px 4px #514f45a6;
+}
+
+.crt-power-button:hover {
+  filter: brightness(1.08);
+}
+
+.crt-power-button:focus-visible {
+  outline: 2px solid #f4efda;
+  outline-offset: 4px;
+}
+
+.crt-monitor.power-off .crt-screen,
+.crt-monitor.power-warming-up .crt-screen {
+  background: #080a09;
+}
+
+.crt-monitor.power-blanking .desktop,
+.crt-monitor.power-shutting-down .desktop,
+.crt-monitor.power-off .desktop {
+  visibility: hidden;
+}
+
+.crt-monitor.power-warming-up .desktop {
+  visibility: visible;
+  animation: crt-warm-up 1.5s ease-out both;
+}
+
+.crt-monitor.power-off .crt-power-button svg,
+.crt-monitor.power-shutting-down .crt-power-button svg {
+  stroke: #615f4e;
+  filter: none;
+}
+
+.crt-power-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  transform-origin: center;
+  pointer-events: none;
+  background: #dfffff;
+}
+
+.crt-power-effect.shutting-down {
+  animation: crt-shutoff 420ms ease-in forwards;
+}
+
+
+@keyframes crt-shutoff {
+  0% { opacity: 0; transform: scaleY(1); }
+  12% { opacity: 0.92; transform: scaleY(1); }
+  35% { opacity: 0.72; transform: scaleY(0.78); }
+  58% { opacity: 0.45; transform: scaleY(0.42); }
+  78% { opacity: 0.85; transform: scaleY(0.025); }
+  100% { opacity: 0; transform: scaleY(0); }
+}
+
+@keyframes crt-warm-up {
+  0% { opacity: 0; filter: brightness(0) saturate(0); }
+  10% { opacity: 0.08; filter: brightness(0.25) saturate(0.3); }
+  38% { opacity: 0.48; filter: brightness(0.72) saturate(0.65); }
+  72% { opacity: 0.82; filter: brightness(0.95) saturate(0.9); }
+  100% { opacity: 1; filter: brightness(1) saturate(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-power-effect,
+  .crt-monitor.power-warming-up .desktop {
+    animation-duration: 1ms;
+  }
+}
+.crt-power-button svg {
+  width: 52%;
+  height: 52%;
+  overflow: visible;
+  fill: none;
+  stroke: #93a900;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px #c5ed17b3);
+}
+
 .crt-screen {
   position: absolute;
-  top: 6%;
-  left: 7%;
-  right: 7%;
-  bottom: 10%;
-  background: #008080;
-  border-radius: 16px;
+  inset: var(--screen-top) var(--screen-side) var(--screen-bottom);
+  background: #102725;
+  border-radius: var(--rim);
   overflow: hidden;
   box-shadow:
-    inset 0 0 30px rgba(0, 0, 0, 0.45),
-    inset 0 0 3px rgba(0, 0, 0, 0.65);
+    0 0 2px 2px #171614,
+    0 -0.3vh 0.6vh 0.2vh #161410cc,
+    0 0 1.3vh 0.4vh #241f18a6;
 }
 
-/* Subtle CRT vignette over the display (non-interactive). */
+/* Keep the lip shadow and glass reflection above windows and the taskbar. */
 .crt-screen::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 10000;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0) 55%,
-    rgba(0, 0, 0, 0.24) 100%
-  );
+  border-radius: inherit;
+  box-shadow:
+    inset 0.4vh 0.7vh 1.6vh #090c106b,
+    inset 0 0 0.35vh #0008,
+    inset 0 0 2.4vh #24ffff0a;
+  background:
+    linear-gradient(116deg, transparent 0 12%, #e7faff10 15%, #e7faff10 16%, transparent 20% 100%),
+    radial-gradient(ellipse at 32% 18%, #55fff012, transparent 55%),
+    radial-gradient(ellipse 54% 88% at 49% 44%, transparent 72%, #03050620 100%),
+    radial-gradient(ellipse at 28% 10%, #f1ffff32, transparent 36%);
 }
 
 /* Full-screen desktop: the positioning context for floating windows. */
 .desktop {
   position: absolute;
-  inset: 0;
+  inset: 1.6%;
   overflow: hidden;
+  border-radius: 0;
+  background: #008080;
+  box-shadow: inset 0 0 1.2vh #0005;
 }
 
 /* ---------- Desktop icons ---------- */

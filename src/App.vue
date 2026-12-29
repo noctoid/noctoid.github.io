@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { openBrowser, openExplorer, openMyComputer, openPhotography, windowsState } from '@/lib/windows'
 import WindowFrame from '@/components/WindowFrame.vue'
 import Taskbar from '@/components/Taskbar.vue'
@@ -17,6 +17,28 @@ import ComputerIcon from '@/components/ComputerIcon.vue'
 import BrowserIcon from '@/components/BrowserIcon.vue'
 
 const selectedIcon = ref<string | null>(null)
+ type PowerState = 'on' | 'blanking' | 'shutting-down' | 'off' | 'warming-up'
+const powerState = ref<PowerState>('on')
+let powerTimer: ReturnType<typeof setTimeout> | undefined
+
+function togglePower() {
+  if (powerState.value === 'on') {
+    powerState.value = 'blanking'
+    powerTimer = setTimeout(() => {
+      powerState.value = 'shutting-down'
+      powerTimer = setTimeout(() => {
+        powerState.value = 'off'
+      }, 420)
+    }, 180)
+  } else if (powerState.value === 'off') {
+    powerState.value = 'warming-up'
+    powerTimer = setTimeout(() => {
+      powerState.value = 'on'
+    }, 1500)
+  }
+}
+
+onUnmounted(() => clearTimeout(powerTimer))
 
 function selectIcon(name: string) {
   selectedIcon.value = name
@@ -24,9 +46,22 @@ function selectIcon(name: string) {
 </script>
 
 <template>
-  <div class="crt-monitor">
+  <div class="crt-monitor" :class="`power-${powerState}`">
+    <button
+      class="crt-power-button"
+      type="button"
+      :aria-pressed="powerState === 'on'"
+      :aria-label="powerState === 'on' || powerState === 'blanking' || powerState === 'shutting-down' ? 'Turn monitor off' : 'Turn monitor on'"
+      :disabled="powerState === 'blanking' || powerState === 'shutting-down' || powerState === 'warming-up'"
+      @click="togglePower"
+    >
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M12 3v8" />
+        <path d="M7.1 6.7a8 8 0 1 0 9.8 0" />
+      </svg>
+    </button>
     <div class="crt-screen">
-      <div class="desktop">
+      <div class="desktop" :inert="powerState !== 'on'" :aria-hidden="powerState !== 'on'">
         <div class="desktop-icons">
           <DesktopIcon
             label="My Computer"
@@ -74,6 +109,7 @@ function selectIcon(name: string) {
 
         <Taskbar />
       </div>
+      <div v-if="powerState === 'shutting-down'" class="crt-power-effect shutting-down" aria-hidden="true"></div>
     </div>
   </div>
 </template>
