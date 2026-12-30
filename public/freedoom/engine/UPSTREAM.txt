@@ -1,0 +1,2 @@
+Upstream source: https://github.com/islamMendjel/project-DOOMbr/tree/e892222b66fd943bf196f285292aa15b98d89a5b
+Original player page, launch code, and layout are adapted from this GPL-2.0 project.

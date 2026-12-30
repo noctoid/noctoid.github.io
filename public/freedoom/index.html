@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Freedoom: Phase 1</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; color: #ffe2b0; font: 600 12px 'Courier New', monospace; }
+    body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+    #game-container { position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; background: #000; }
+    canvas { display: block; width: min(100%, calc((100vh - 34px) * 4 / 3)); height: min(calc(100vh - 34px), calc(100vw * 3 / 4)); aspect-ratio: 4 / 3; object-fit: contain; image-rendering: pixelated; outline: none; }
+    .overlay { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 16px; background: #08040bef; text-align: center; }
+    .overlay[hidden] { display: none; }
+    h1, p { margin: 0; }
+    h1 { color: #ed5946; font-size: 20px; letter-spacing: 3px; }
+    #boot-btn { padding: 10px 20px; border: 1px solid #f1a158; background: #851c20; color: #fff3cc; font: bold 14px 'Courier New', monospace; cursor: pointer; }
+    #boot-btn:disabled { opacity: .65; cursor: wait; }
+    #status { max-width: 38ch; color: #ffe2b0; }
+    #controls { z-index: 1; display: flex; justify-content: center; gap: 4px; padding: 4px; background: #130c12; }
+    #controls[hidden] { display: none; }
+    #controls button { min-width: 0; height: 26px; flex: 1; border: 1px solid #806253; background: #342126; color: #ffe3b1; font: bold 10px 'Courier New', monospace; touch-action: none; }
+    footer { padding: 3px 6px; color: #a79a8c; text-align: center; font: 9px/1.3 'Courier New', monospace; }
+    footer a { color: #d4b493; }
+    @media (pointer: coarse) { #controls { display: flex; } }
+  </style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="canvas" width="1000" height="750" tabindex="0" aria-label="Freedoom gameplay"></canvas>
+    <section id="boot" class="overlay" aria-live="polite">
+      <h1>FREEDOOM</h1>
+      <p id="status">Loading local game engine and Freedoom data…</p>
+      <button id="boot-btn" type="button" disabled>LOADING…</button>
+    </section>
+    <section id="pause-overlay" class="overlay" hidden>
+      <h1>PAUSED</h1>
+      <p>Click anywhere or press a key to resume</p>
+    </section>
+    <p id="error-overlay" class="overlay" role="alert" hidden></p>
+  </main>
+  <nav id="controls" aria-label="Touch controls" hidden>
+    <button data-key="ArrowLeft">TURN</button><button data-key="ArrowUp">MOVE</button><button data-key="ArrowRight">TURN</button><button data-key="Control">FIRE</button><button data-key="Space">USE</button>
+  </nav>
+  <footer>Chocolate Doom WebAssembly: <a href="./engine/CHOCOLATE-DOOM-LICENSE.txt">GPL-2.0</a> · Freedoom assets: <a href="./FREEDOOM-LICENSE.txt">BSD 3-Clause</a> · <a href="./FREEDOOM-CREDITS.txt">Credits</a></footer>
+  <script src="player.js"></script>
+</body>
+</html>
