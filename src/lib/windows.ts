@@ -4,7 +4,7 @@ export const TASKBAR_HEIGHT = 28
 export const MIN_WIDTH = 320
 export const MIN_HEIGHT = 200
 
-export type WindowKind = 'explorer' | 'article' | 'photos' | 'photobook' | 'computer' | 'image' | 'browser'
+export type WindowKind = 'explorer' | 'article' | 'photos' | 'photobook' | 'computer' | 'image' | 'browser' | 'game'
 
 export interface Rect {
   x: number
@@ -301,6 +301,37 @@ export function openImage(url: string, name: string): string {
       y: 48 + (n % 8) * 24,
       width: 520,
       height: 440,
+    },
+    z: 0,
+    minimized: false,
+    maximized: false,
+    restoreRect: null,
+  }
+  windowsState.windows.push(win)
+  focus(win.id)
+  return win.id
+}
+
+export function openGame(): string {
+  const existing = windowsState.windows.find((w) => w.kind === 'game')
+  if (existing) {
+    existing.minimized = false
+    focus(existing.id)
+    return existing.id
+  }
+
+  const area = workArea()
+  const width = Math.min(640, area.width - 24)
+  const height = Math.min(480, area.height - 24)
+  const win: AppWindow = {
+    id: 'game',
+    kind: 'game',
+    title: 'Freedoom',
+    rect: {
+      x: Math.max(8, Math.round((area.width - width) / 2)),
+      y: Math.max(8, Math.round((area.height - height) / 2)),
+      width,
+      height,
     },
     z: 0,
     minimized: false,

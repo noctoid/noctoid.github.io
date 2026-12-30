@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
-import { openBrowser, openExplorer, openMyComputer, openPhotography, windowsState } from '@/lib/windows'
+import { TASKBAR_HEIGHT, openBrowser, openExplorer, openGame, openMyComputer, openPhotography, windowsState } from '@/lib/windows'
 import WindowFrame from '@/components/WindowFrame.vue'
 import Taskbar from '@/components/Taskbar.vue'
 import WordPad from '@/components/WordPad.vue'
@@ -10,11 +10,13 @@ import PhotobookView from '@/views/PhotobookView.vue'
 import FileExplorerView from '@/views/FileExplorerView.vue'
 import ImageViewerView from '@/views/ImageViewerView.vue'
 import BrowserView from '@/views/BrowserView.vue'
+import GameView from '@/views/GameView.vue'
 import DesktopIcon from '@/components/DesktopIcon.vue'
 import SuitcaseIcon from '@/components/SuitcaseIcon.vue'
 import CameraIcon from '@/components/CameraIcon.vue'
 import ComputerIcon from '@/components/ComputerIcon.vue'
 import BrowserIcon from '@/components/BrowserIcon.vue'
+import GameIcon from '@/components/GameIcon.vue'
 
 const selectedIcon = ref<string | null>(null)
  type PowerState = 'on' | 'blanking' | 'shutting-down' | 'off' | 'warming-up'
@@ -62,7 +64,7 @@ function selectIcon(name: string) {
     </button>
     <div class="crt-screen">
       <div class="desktop" :inert="powerState !== 'on'" :aria-hidden="powerState !== 'on'">
-        <div class="desktop-icons">
+        <div class="desktop-icons" :style="{ bottom: `${TASKBAR_HEIGHT}px` }">
           <DesktopIcon
             label="My Computer"
             :selected="selectedIcon === 'My Computer'"
@@ -95,6 +97,14 @@ function selectIcon(name: string) {
           >
             <CameraIcon class="desktop-icon-img" />
           </DesktopIcon>
+          <DesktopIcon
+            label="Freedoom"
+            :selected="selectedIcon === 'Freedoom'"
+            @select="selectIcon('Freedoom')"
+            @open="openGame"
+          >
+            <GameIcon class="desktop-icon-img" />
+          </DesktopIcon>
         </div>
 
         <WindowFrame v-for="win in windowsState.windows" :key="win.id" :win="win">
@@ -105,6 +115,7 @@ function selectIcon(name: string) {
           <FileExplorerView v-else-if="win.kind === 'computer'" />
           <ImageViewerView v-else-if="win.kind === 'image'" :slug="win.slug!" />
           <BrowserView v-else-if="win.kind === 'browser'" />
+          <GameView v-else-if="win.kind === 'game'" :window-id="win.id" :powered="powerState === 'on'" />
         </WindowFrame>
 
         <Taskbar />

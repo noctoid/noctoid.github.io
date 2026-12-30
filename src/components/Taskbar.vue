@@ -6,6 +6,7 @@ import FileIcon from '@/components/FileIcon.vue'
 import CameraIcon from '@/components/CameraIcon.vue'
 import ComputerIcon from '@/components/ComputerIcon.vue'
 import BrowserIcon from '@/components/BrowserIcon.vue'
+import GameIcon from '@/components/GameIcon.vue'
 import StartMenu from '@/components/StartMenu.vue'
 
 const now = ref('')
@@ -88,6 +89,7 @@ function restart() {
         <CameraIcon v-else-if="win.kind === 'photos' || win.kind === 'photobook'" class="taskbar-icon" />
         <ComputerIcon v-else-if="win.kind === 'computer'" class="taskbar-icon" />
         <BrowserIcon v-else-if="win.kind === 'browser'" class="taskbar-icon" />
+        <GameIcon v-else-if="win.kind === 'game'" class="taskbar-icon" />
         <FileIcon v-else class="taskbar-icon" />
         <span class="task-button-label">{{ win.title }}</span>
       </button>
